@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>inVision — Infra Roadmap</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+    color: #111;
+    line-height: 1.5;
+    font-size: 15px;
+  }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 2px solid #111; }
+  h3 { font-size: 16px; margin: 24px 0 8px; }
+  h4 { font-size: 14px; margin: 16px 0 6px; color: #444; text-transform: uppercase; letter-spacing: 0.05em; }
+  p { margin: 0 0 12px; }
+  .meta { color: #666; font-size: 13px; margin-bottom: 24px; }
+  .deadline { color: #c00; font-weight: 600; }
+  .phase-note { color: #555; font-style: italic; margin: 4px 0 12px; }
+  .src { font-size: 12px; color: #888; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 16px;
+    font-size: 14px;
+  }
+  th, td {
+    text-align: left;
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    vertical-align: top;
+  }
+  th { background: #f0f0f0; font-weight: 600; }
+  td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td.center { text-align: center; }
+  tr.rec { background: #fffbe0; }
+  tr.rec td:first-child::before { content: "★ "; color: #c00; }
+  tr.total td { border-top: 2px solid #111; font-weight: 600; }
+
+  .pri-1 { background: #ffe0e0; }
+  .pri-2 { background: #fff0e0; }
+  .pri-4 { color: #999; }
+
+  /* Timeline */
+  .tl {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 16px;
+    font-size: 13px;
+    table-layout: fixed;
+  }
+  .tl th, .tl td {
+    text-align: center;
+    padding: 4px 2px;
+    border: 1px solid #ddd;
+    font-size: 11px;
+    overflow: hidden;
+  }
+  .tl th.label, .tl td.label {
+    text-align: left;
+    width: 220px;
+    padding: 4px 8px;
+    font-size: 13px;
+    background: #f8f8f8;
+  }
+  .tl th.deadline-col { background: #ffe0e0; color: #c00; font-weight: 700; }
+  .tl td.deadline-col { background: #fff0f0; }
+  .tl .bar {
+    background: #333;
+    color: #fff;
+    padding: 4px 6px;
+    font-size: 11px;
+    border-radius: 2px;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tl .bar.crit { background: #c00; }
+  .tl .bar.done { background: #0a7a3a; }
+  .tl .bar.opt { background: #eee; color: #555; border: 1px dashed #999; }
+  .tl .bar.live { background: #1e6fd9; }
+
+  ul, ol { margin: 0 0 16px 24px; padding: 0; }
+  li { margin-bottom: 6px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 800px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    margin: 8px 0;
+    flex-wrap: wrap;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .sw { display: inline-block; width: 14px; height: 10px; border: 1px solid #999; }
+  .legend .sw.live { background: #1e6fd9; border-color: #1e6fd9; }
+  .legend .sw.planned { background: #333; border-color: #333; }
+  .legend .sw.crit { background: #c00; border-color: #c00; }
+  .legend .sw.done { background: #0a7a3a; border-color: #0a7a3a; }
+  .legend .sw.opt { background: #eee; border-style: dashed; }
+
+  .alert {
+    background: #fff8e0;
+    border-left: 3px solid #d4a017;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 13px;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin: 24px 0 0;
+    border-bottom: 2px solid #111;
+  }
+  .tab-btn {
+    border: 1px solid #ccc;
+    border-bottom: none;
+    background: #f0f0f0;
+    padding: 8px 18px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+    border-radius: 6px 6px 0 0;
+    color: #555;
+    margin-bottom: -2px;
+  }
+  .tab-btn:hover { background: #e6e6e6; }
+  .tab-btn.active {
+    background: #111;
+    color: #fff;
+    border-color: #111;
+    font-weight: 600;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Calculator */
+  .calc {
+    background: #fdfaf2;
+    border: 2px solid #d4a017;
+    border-radius: 8px;
+    padding: 24px;
+    margin: 16px 0 32px;
+  }
+  .calc h3 { margin: 0 0 6px; border: none; padding: 0; }
+  .calc-presets {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 14px 0 18px;
+    font-size: 13px;
+    flex-wrap: wrap;
+  }
+  .calc-presets-label { color: #666; margin-right: 4px; }
+  .calc-presets button {
+    border: 1px solid #999;
+    background: #fff;
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .calc-presets button:hover { background: #f0e8c0; border-color: #d4a017; }
+  .calc-presets button.reset { color: #c00; border-color: #c8a0a0; }
+  .calc-presets button.reset:hover { background: #ffe8e8; }
+
+  .calc-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    margin: 0;
+    font-size: 14px;
+  }
+  .calc-table th {
+    background: #f5efd8;
+    text-align: left;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    border-bottom: 2px solid #d4a017;
+  }
+  .calc-table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid #eee;
+    vertical-align: middle;
+  }
+  .calc-table tr.disabled { opacity: 0.45; }
+  .calc-table tr.disabled select,
+  .calc-table tr.disabled input[type="number"] { background: #f5f5f5; }
+  .calc-table tr.cat-header td {
+    background: #efe9d0;
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 8px 10px;
+    color: #555;
+    border-bottom: 1px solid #d4a017;
+  }
+  .calc-table .c-toggle { width: 40px; text-align: center; }
+  .calc-table .c-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .calc-table .c-tier { min-width: 220px; }
+  .calc-table input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; accent-color: #d4a017; }
+  .calc-table input[type="number"] {
+    width: 72px;
+    padding: 4px 6px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    text-align: right;
+    font-family: inherit;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    background: #fff;
+  }
+  .calc-table input[type="number"]:focus { outline: 2px solid #d4a017; }
+  .calc-table select {
+    width: 100%;
+    padding: 5px 8px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 13px;
+    background: #fff;
+    cursor: pointer;
+  }
+  .calc-table select:focus { outline: 2px solid #d4a017; }
+  .calc-table .total-row td {
+    border-bottom: none;
+    font-weight: 600;
+    font-size: 15px;
+    padding: 8px 10px;
+    background: #fdfaf2;
+  }
+  .calc-table .opex-row td { border-top: 2px solid #111; padding-top: 14px; }
+  .calc-table .capex-row td { color: #555; }
+  .calc-table .grand-row td {
+    border-top: 1px solid #999;
+    padding-top: 12px;
+    padding-bottom: 14px;
+    font-size: 17px;
+  }
+  .calc-table .total-row .c-num span { font-variant-numeric: tabular-nums; }
+  .calc-table #calc-opex { color: #111; font-weight: 700; }
+  .calc-table #calc-capex { color: #555; font-weight: 700; }
+  .calc-table #calc-total {
+    font-size: 24px;
+    color: #c00;
+    font-weight: 700;
+  }
+  .calc-note {
+    margin-top: 12px;
+    font-size: 12px;
+    color: #666;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<h1>inVision — Infra Roadmap</h1>
+<p class="meta">Дорожная карта переезда инфраструктуры из inDrive. Rev. 19 · 05.06.2026 · Working draft · Источник цен: <code>res/budget.csv</code> · вкладки «По категориям» (2026 + 2027) и «Платежи / cash-flow»</p>
+
+<p>
+  242 пользователя (112 сотрудников inVision + 130 студентов InVision U) · 3 этапа ·
+  <span class="deadline">жёсткий дедлайн: 01.09.2026 (старт курсов InVision U)</span>
+</p>
+
+<p class="phase-note">
+  Четыре вкладки: <strong>Roadmap</strong> (этапы, софт-каталог, калькулятор, детали, вопросы, шаги),
+  <strong>Бюджет&nbsp;2026</strong> (частичный год, ramp),
+  <strong>Бюджет&nbsp;2027</strong> (полный год, рабочий расчёт) и
+  <strong>По&nbsp;категориям</strong> (2027, разложено по смыслу).
+</p>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="tab-roadmap">Roadmap</button>
+  <button class="tab-btn" data-tab="tab-categories">По категориям</button>
+  <button class="tab-btn" data-tab="tab-cashflow">Платежи / cash-flow</button>
+</nav>
+
+<div id="tab-roadmap" class="tab-panel active">
+
+<h2>1. Roadmap</h2>
+
+<div class="legend">
+  <span><span class="sw live"></span>Идёт сейчас</span>
+  <span><span class="sw crit"></span>Критический путь (дедлайн 01.09)</span>
+  <span><span class="sw planned"></span>Запланировано</span>
+  <span><span class="sw done"></span>Готово</span>
+  <span><span class="sw opt"></span>2027 TBD</span>
+</div>
+
+<table class="tl">
+  <thead>
+    <tr>
+      <th class="label">Трек</th>
+      <th>май<br>'26</th><th>июн</th><th>июл</th><th>авг</th><th class="deadline-col">сен</th><th>окт</th><th>ноя</th><th>дек</th>
+      <th>янв<br>'27</th><th>фев</th><th>мар</th><th>апр</th><th>май</th><th>июн</th><th>июл</th><th>авг</th><th>сен</th><th>окт</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="label"><strong>Этап 1.</strong> Домены + DNS</td>
+      <td colspan="4" class="bar live">Регистрация / перенос (17 доменов)</td>
+      <td class="deadline-col"></td>
+      <td colspan="13"></td>
+    </tr>
+    <tr>
+      <td class="label"><strong>Этап 1.</strong> Серверы (Hetzner + CF)</td>
+      <td colspan="4" class="bar live">Закупка и развёртывание</td>
+      <td class="deadline-col"></td>
+      <td colspan="13" class="bar" style="background:#ddd;color:#333;">Эксплуатация</td>
+    </tr>
+    <tr>
+      <td class="label"><strong>Этап 1.</strong> InVision U — почты + чат (70)</td>
+      <td colspan="4" class="bar crit">⏷ Готовим до 01.09</td>
+      <td class="deadline-col"></td>
+      <td colspan="13" class="bar" style="background:#ddd;color:#333;">Эксплуатация</td>
+    </tr>
+    <tr>
+      <td class="label">InVision U — LMS</td>
+      <td colspan="4" class="bar done">✓ Уже есть</td>
+      <td class="deadline-col"></td>
+      <td colspan="13"></td>
+    </tr>
+    <tr>
+      <td class="label">InVision U — старт курсов</td>
+      <td colspan="4"></td>
+      <td colspan="14" class="bar">с 01.09 — запуск</td>
+    </tr>
+    <tr>
+      <td class="label"><strong>Этап 2.</strong> Миграция команды (130)</td>
+      <td colspan="4"></td>
+      <td colspan="3" class="bar">GWS · Slack · Jira</td>
+      <td colspan="11"></td>
+    </tr>
+    <tr>
+      <td class="label"><strong>Этап 3.</strong> Полный переход</td>
+      <td colspan="8"></td>
+      <td colspan="10" class="bar opt">Оборудование · сеть · серверы · ИБ · MDM · FTE</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ════════ 2. СОФТ — каталог с альтернативами ════════ -->
+<h2>2. Софт — что нужно: каталог с альтернативами</h2>
+<p class="phase-note">Список инструментов с альтернативами и рекомендациями (★ — дефолт). Покупается осенью 2026 во время миграции команды. Цены — публичный list price 2026, без скидок (обычно −10–20% при годовой оплате).</p>
+
+<h3>A. Google Workspace — почта, диск, доки, календарь</h3>
+<p class="phase-note">Уже используется. Меняем тенант. Multi-domain — все домены проектов в одном тенанте.</p>
+<table>
+  <thead><tr><th>Тариф</th><th>Что внутри</th><th class="num">$/чел/мес</th><th class="num">Год на 112 сотр.</th></tr></thead>
+  <tbody>
+    <tr><td>Business Starter</td><td>30 GB/чел, без записи Meet</td><td class="num">$7</td><td class="num">$9 408</td></tr>
+    <tr class="rec"><td>Business Standard</td><td>2 TB/чел, запись Meet, shared drives</td><td class="num">$12.24—$13.60</td><td class="num">$16 451—$18 278</td></tr>
+    <tr><td>Business Plus</td><td>5 TB, Vault eDiscovery, advanced security</td><td class="num">$22</td><td class="num">$29 568</td></tr>
+    <tr><td>Enterprise Standard</td><td>Unlimited storage, корп-DLP</td><td class="num">$18.86—$27</td><td class="num">$25 348—$36 288</td></tr>
+  </tbody>
+</table>
+<p class="phase-note">Для университета (130 студентов + преподаватели) — отдельный <strong>GWS for Education Fundamentals</strong> (бесплатно для аккредитованных) либо secondary-домены в основном GWS. См. §4c.</p>
+
+<h3>B. Чат / мессенджер</h3>
+<p class="phase-note">Уже на Slack. Для университета — открытый вопрос Slack vs Telegram.</p>
+<table>
+  <thead><tr><th>Вариант</th><th>Что внутри</th><th class="num">$/чел/мес</th><th class="num">Год на 112 сотр.</th></tr></thead>
+  <tbody>
+    <tr class="rec"><td>Slack Pro</td><td>Дефолт, базовые workspaces, multi-domain</td><td class="num">$7.25</td><td class="num">$9 744</td></tr>
+    <tr><td>Slack Business+</td><td>SAML SSO + SCIM, compliance export</td><td class="num">$15</td><td class="num">$20 160</td></tr>
+    <tr><td>Slack Enterprise Grid</td><td>Multiple workspaces под одной org</td><td class="num">$20+</td><td class="num">$26 880+</td></tr>
+    <tr><td>Telegram</td><td>Бесплатно, но вне корп-периметра — для университета</td><td class="num">$0</td><td class="num">$0</td></tr>
+    <tr><td>Mattermost / Rocket.Chat self-host</td><td>На своих серверах, +ops time</td><td class="num">~$0 лиц.</td><td class="num">&lt;$2 000</td></tr>
+  </tbody>
+</table>
+
+<h3>C. Трекер задач — Jira</h3>
+<p class="phase-note">Уже на Jira. Меняем тенант. Atlassian Guard включаем позже под SAML SSO.</p>
+<table>
+  <thead><tr><th>План</th><th>Что внутри</th><th class="num">$/чел/мес</th><th class="num">Год на 112 сотр.</th></tr></thead>
+  <tbody>
+    <tr class="rec"><td>Jira Standard</td><td>База, до 35 000 юзеров</td><td class="num">$7.53</td><td class="num">$10 120</td></tr>
+    <tr><td>Jira Premium</td><td>Advanced roadmaps, 99.9% SLA, unlimited storage</td><td class="num">$13.53</td><td class="num">$18 184</td></tr>
+    <tr><td>+ Atlassian Guard</td><td>Для SAML SSO + SCIM (включаем позже)</td><td class="num">+$5</td><td class="num">+$6 720</td></tr>
+    <tr><td>Linear (альтернатива)</td><td>Современный UX, любят продуктовые команды</td><td class="num">$8</td><td class="num">$10 752</td></tr>
+  </tbody>
+</table>
+
+<h3>D. Менеджер паролей / 2FA</h3>
+<p class="phase-note">Критично с первого дня — иначе пароли расползутся по Slack.</p>
+<table>
+  <thead><tr><th>Вариант</th><th>Что внутри</th><th class="num">$/чел/мес</th><th class="num">Год на 112 сотр.</th></tr></thead>
+  <tbody>
+    <tr class="rec"><td>1Password Business</td><td>Стандарт de facto, лучший UX</td><td class="num">$7.99</td><td class="num">$10 739</td></tr>
+    <tr><td>Bitwarden Business</td><td>Open-source альтернатива</td><td class="num">$5</td><td class="num">$6 720</td></tr>
+    <tr class="rec"><td>GWS 2FA + «вход через Google»</td><td>Bundled с Workspace, базовая защита для всех</td><td class="num">—</td><td class="num">$0</td></tr>
+  </tbody>
+</table>
+
+<h3>E. Nice-to-have — вики, дизайн, доска, видео, мониторинг</h3>
+<p class="phase-note">Подключаем по мере необходимости. Цены — часто на подмножество команды, не на все 112.</p>
+<table>
+  <thead><tr><th>Категория</th><th>Сервис / варианты</th><th class="num">$/чел/мес</th><th class="num">Год</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="4"><strong>Вики</strong></td><td>Confluence Standard (112)</td><td class="num">$6.05</td><td class="num">$8 131</td></tr>
+    <tr><td>Confluence Premium (112)</td><td class="num">$11.55</td><td class="num">$15 523</td></tr>
+    <tr><td>Notion Plus (112)</td><td class="num">$10</td><td class="num">$13 440</td></tr>
+    <tr><td>Notion Business (112, c SSO)</td><td class="num">$18</td><td class="num">$24 192</td></tr>
+
+    <tr><td rowspan="3"><strong>Дизайн</strong></td><td>Figma Professional (~30 editors)</td><td class="num">$15</td><td class="num">~$5 400</td></tr>
+    <tr><td>Figma Organization</td><td class="num">$45</td><td class="num">~$16 200</td></tr>
+    <tr><td>Figma Enterprise</td><td class="num">$75</td><td class="num">~$27 000</td></tr>
+
+    <tr><td><strong>Whiteboard</strong></td><td>Miro Starter (~100)</td><td class="num">$8</td><td class="num">~$9 600</td></tr>
+
+    <tr><td><strong>Async-видео</strong></td><td>Loom Business (~30)</td><td class="num">$12.50</td><td class="num">~$4 500</td></tr>
+
+    <tr><td rowspan="3"><strong>Мониторинг</strong></td><td>Sentry Team (error tracking)</td><td class="num">flat</td><td class="num">$1 000—3 000</td></tr>
+    <tr><td>Grafana Cloud Pro (метрики/логи)</td><td class="num">flat</td><td class="num">$500—2 000</td></tr>
+    <tr><td>Statuspage (публичный статус)</td><td class="num">flat</td><td class="num">$500—1 200</td></tr>
+
+    <tr><td><strong>Бэкап</strong></td><td>Spanning Backup для GWS (112)</td><td class="num">$40/чел/год</td><td class="num">~$4 480</td></tr>
+
+    <tr><td rowspan="2"><strong>VPN / Zero Trust</strong></td><td>Tailscale Business (112)</td><td class="num">$6</td><td class="num">$8 064</td></tr>
+    <tr><td>Cloudflare Zero Trust (112)</td><td class="num">$7</td><td class="num">$9 408</td></tr>
+  </tbody>
+</table>
+
+<h3>F. SSO — упоминание</h3>
+<p>На старте стартуем без SAML SSO: GWS = центральная учётка + 2FA + «вход через Google». Закрывает ~80% риска бесплатно. Полноценный SAML+SCIM включаем когда штат за 250 чел или появятся compliance-требования. Цена апгрейда на 112: <strong>~$17k/год</strong> дельтой (Slack Business+ + Atlassian Guard).</p>
+
+<!-- ════════ 3. КАЛЬКУЛЯТОР ════════ -->
+<h2>3. Калькулятор бюджета — собери свой набор</h2>
+
+<section class="calc">
+  <p class="phase-note" style="margin-top: 0;">Покрывает все три этапа: инфраструктура и домены, ПО (этап 2), оборудование, MDM, security, FTE (этап 3). Считает OPEX/год и CAPEX one-time отдельно, плюс бюджет года&nbsp;1 (сумма).</p>
+
+  <div class="calc-presets">
+    <span class="calc-presets-label">Готовый набор:</span>
+    <button data-preset="min">A-минимум</button>
+    <button data-preset="comfort">★ A-комфорт</button>
+    <button data-preset="light">+ B-лёгкий</button>
+    <button data-preset="e3base">+ Этап 3 база</button>
+    <button data-preset="full">Полный</button>
+    <button data-preset="reset" class="reset">Сброс</button>
+  </div>
+
+  <table class="calc-table">
+    <thead>
+      <tr>
+        <th class="c-toggle">Вкл</th>
+        <th>Сервис</th>
+        <th class="c-tier">Тариф / комплектация</th>
+        <th class="c-num">Кол-во</th>
+        <th class="c-num">$/ед.</th>
+        <th class="c-num">Итого $</th>
+      </tr>
+    </thead>
+    <tbody id="calc-body"></tbody>
+    <tfoot>
+      <tr class="total-row opex-row">
+        <td colspan="5">OPEX — recurring / год (включено: <span id="calc-opex-count">0</span>)</td>
+        <td class="c-num"><span id="calc-opex">$0</span></td>
+      </tr>
+      <tr class="total-row capex-row">
+        <td colspan="5">CAPEX — one-time (включено: <span id="calc-capex-count">0</span>)</td>
+        <td class="c-num"><span id="calc-capex">$0</span></td>
+      </tr>
+      <tr class="total-row grand-row">
+        <td colspan="5">Бюджет года&nbsp;1 (OPEX&nbsp;+ CAPEX)</td>
+        <td class="c-num"><span id="calc-total">$0</span></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <p class="calc-note">
+    <strong>Все цены, помеченные «CSV», взяты из <code>res/budget.csv</code></strong> — это согласованные значения из закупочного файла, не публичный list price.
+    Где CSV даёт диапазон min—max, использовано max (консервативный бюджет).
+    «Кол-во» — пользователи / editors / устройства / FTE (для flat-цен показано «1»).
+    GWS Education для аккредитованных учреждений: Fundamentals бесплатно, Standard ~$3/студент/год (не из CSV — public Google pricing).
+  </p>
+</section>
+
+<!-- ════════ 4. ЭТАП 1 ДЕТАЛИ ════════ -->
+<h2>4. Этап 1 — до 01.09.2026: домены, серверы, университет</h2>
+<p class="phase-note">Идёт сейчас. К 1 сентября должны быть: домены под inVision и InVision U, прод-площадка под собственные ресурсы, почты и рабочее пространство для университета.</p>
+
+<h3>4a. Домены — 17 шт, приоритеты 1–4 <span class="src">(источник: budget.csv)</span></h3>
+<table>
+  <thead>
+    <tr>
+      <th class="center">Pri</th>
+      <th>Домен</th>
+      <th>Назначение</th>
+      <th class="num">$/год (min—max)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class="pri-1"><td class="center"><strong>1</strong></td><td>DNS-сервис / сервер</td><td>Управление DNS-зонами (ps.kz free vs GCP Cloud DNS)</td><td class="num">$0—$360</td></tr>
+    <tr class="pri-1"><td class="center"><strong>1</strong></td><td>invisionu.education</td><td>Аккаунты университета (включая outstaff, студентов)</td><td class="num">$57—$68</td></tr>
+    <tr class="pri-2"><td class="center"><strong>2</strong></td><td>invision.org</td><td>Аккаунты сотрудников inVision</td><td class="num">$23—$31</td></tr>
+    <tr><td class="center">3</td><td>smart60.org</td><td>Проект</td><td class="num">$23—$31</td></tr>
+    <tr><td class="center">3</td><td>underdogtechaward.com</td><td>Проект</td><td class="num">$23—$31</td></tr>
+    <tr><td class="center">3</td><td>auroratechaward.com</td><td>Проект</td><td class="num">$23—$31</td></tr>
+    <tr><td class="center">3</td><td>ayarkut.com</td><td>Проект</td><td class="num">$23—$31</td></tr>
+    <tr><td class="center">3</td><td>beginit.org</td><td>Проект</td><td class="num">$23—$31</td></tr>
+    <tr><td class="center">3</td><td>sparklab.space</td><td>Проект</td><td class="num">$64—$65</td></tr>
+    <tr><td class="center">3</td><td>starteam.foundation</td><td>Проект</td><td class="num">$39—$134</td></tr>
+    <tr><td class="center">3</td><td>childvisibility.org</td><td>В регистрации (ITSD-143350)</td><td class="num">$23—$31</td></tr>
+    <tr><td class="center">3</td><td>childvisibility.com</td><td>В регистрации (ITSD-143350)</td><td class="num">$23—$31</td></tr>
+    <tr class="pri-4"><td class="center">4</td><td>alternativa.film</td><td>Закрывается</td><td class="num">$99—$396</td></tr>
+    <tr class="pri-4"><td class="center">4</td><td>musorunet.org / .kz</td><td>Закрыт</td><td class="num">$23—$154</td></tr>
+    <tr class="pri-4"><td class="center">4</td><td>supernovas.foundation</td><td>Закрывается</td><td class="num">$39—$134</td></tr>
+    <tr class="pri-4"><td class="center">4</td><td>greenvision.kz / .world</td><td>Закрыт</td><td class="num">$88—$211</td></tr>
+    <tr class="pri-4"><td class="center">4</td><td>mainan.kz</td><td>Закрыт</td><td class="num">$21—$123</td></tr>
+    <tr class="total"><td colspan="3">Итого по 17 доменам</td><td class="num">~$590—$1 950 / год</td></tr>
+  </tbody>
+</table>
+<div class="alert">
+  <strong>Pri-1 блокер:</strong> выбор DNS-сервиса и регистрация <code>invisionu.education</code> — без этого нельзя заводить почты студентам и запускать инфру университета.
+</div>
+
+<h3>4b. Серверы и хостинг (Hetzner + Cloudflare)</h3>
+<table>
+  <thead><tr><th>Статья</th><th class="num">OPEX/мес</th><th class="num">OPEX/год</th></tr></thead>
+  <tbody>
+    <tr><td>Hetzner Cloud (2–3 сервера + Volume + бэкапы)</td><td class="num">€50–70</td><td class="num">€600–850</td></tr>
+    <tr><td>Cloudflare Free</td><td class="num">$0</td><td class="num">$0</td></tr>
+    <tr class="total"><td>Итого</td><td class="num">~€50–70</td><td class="num">~€600–850</td></tr>
+  </tbody>
+</table>
+
+<h3>4c. InVision U — почты + рабочее пространство (130 студентов)</h3>
+<table>
+  <thead><tr><th>Блок</th><th>Статус</th><th>Комментарий</th></tr></thead>
+  <tbody>
+    <tr><td>LMS</td><td>✓ Готово</td><td>Развёрнут, отдельно не решаем.</td></tr>
+    <tr><td>Почты ~130 студентов</td><td class="deadline">До 01.09</td><td>На основном GWS (multi-domain) или отдельный GWS for Education (бесплатно для аккредитованных).</td></tr>
+    <tr><td>Чат / рабочее пространство</td><td class="deadline">До 01.09</td><td><strong>Slack</strong> (единый периметр) или <strong>Telegram</strong> (проще, вне корп-периметра).</td></tr>
+  </tbody>
+</table>
+
+<!-- ════════ 5. ЭТАП 3 ДЕТАЛИ ════════ -->
+<h2>5. Этап 3 — 2027: полный переход (точная дата TBD)</h2>
+<p class="phase-note">Передаются / разворачиваются: оборудование, сеть в офисе, серверы (всё остальное), ИБ, MDM, FTE для эксплуатации. Источник цен: <code>res/budget.csv</code>.</p>
+
+<h3>5a. Сетевое оборудование — one-time CAPEX</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Компонент</th>
+      <th>Min ($) / комплектация</th>
+      <th>Max ($) / комплектация</th>
+      <th class="num">Кол-во</th>
+      <th class="num">Min</th>
+      <th class="num">Max</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Edge Router</td><td>MikroTik RB4011</td><td>FortiGate-101F</td><td class="num">1</td><td class="num">$290</td><td class="num">$4 700</td></tr>
+    <tr><td>L3 Switch</td><td>—</td><td>MikroTik CRS317</td><td class="num">0–1</td><td class="num">$0</td><td class="num">$638</td></tr>
+    <tr><td>L2 PoE Switch</td><td>MikroTik CRS354</td><td>Cisco C9200L-48P</td><td class="num">1</td><td class="num">$1 255</td><td class="num">$6 972</td></tr>
+    <tr><td>L2 non-PoE Switch</td><td>—</td><td>Cisco C9200L-48T</td><td class="num">0–2</td><td class="num">$0</td><td class="num">$8 636</td></tr>
+    <tr><td>WLC</td><td>UniFi Cloud Key Gen2</td><td>HPE Aruba</td><td class="num">1</td><td class="num">$180</td><td class="num">$734</td></tr>
+    <tr><td>Wi-Fi AP</td><td>Aruba Instant On AP25</td><td>Ubiquiti U7-Pro-max</td><td class="num">6–7</td><td class="num">$1 998</td><td class="num">$3 115</td></tr>
+    <tr><td>UPS</td><td>HPE R5000 G2</td><td>APC Smart-UPS SRT5KRMXLI</td><td class="num">1</td><td class="num">$4 696</td><td class="num">$6 730</td></tr>
+    <tr><td>Rack</td><td>SHIP 24U</td><td>APC NetShelter SX 24U</td><td class="num">1</td><td class="num">$426</td><td class="num">$2 000</td></tr>
+    <tr><td>LAN cabling</td><td>не требуется</td><td>новая прокладка</td><td class="num">0–1</td><td class="num">$0</td><td class="num">$6 423</td></tr>
+    <tr><td>PACS / CCTV</td><td colspan="2">TBD — уточнить с CorpSec</td><td class="num">—</td><td class="num">TBD</td><td class="num">TBD</td></tr>
+    <tr><td>Серверная комната</td><td colspan="2">TBD — уточнить с Global Facility</td><td class="num">—</td><td class="num">TBD</td><td class="num">TBD</td></tr>
+    <tr class="total"><td colspan="4">Итого one-time</td><td class="num">~$10 000</td><td class="num">~$40 000</td></tr>
+  </tbody>
+</table>
+
+<div class="alert">
+  Wi-Fi-каналы координировать с inDrive в общих зонах (Conference Hall, переговорки №1–4).
+</div>
+
+<h3>5b. Интернет (recurring)</h3>
+<table>
+  <thead><tr><th>Канал</th><th class="num">$/год</th></tr></thead>
+  <tbody>
+    <tr><td>300 Mbps Symmetric Fiber (SmartNet)</td><td class="num">$7 043</td></tr>
+    <tr><td>300 Mbps Fiber + резерв (AsTi Partners)</td><td class="num">$23 710</td></tr>
+  </tbody>
+</table>
+
+<h3>5c. FTE для эксплуатации</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Роль</th>
+      <th>Mandatory?</th>
+      <th class="num">Min $/год</th>
+      <th class="num">Max $/год</th>
+      <th>Что делает</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class="rec"><td>System Administrator (1–2 чел)</td><td>Да</td><td class="num">$10 030</td><td class="num">$50 154</td><td>Учётки, почта, LMS, расписание, аудитории, принтеры, AP, onboarding устройств</td></tr>
+    <tr><td>Network Administrator</td><td>На полном разделении</td><td class="num">$18 863</td><td class="num">$29 035</td><td>FortiGate/MikroTik, Cisco/Ubiquiti, VLAN, PoE, QoS, DHCP/DNS/NAT/VPN</td></tr>
+    <tr><td>Security Administrator</td><td>На полном разделении</td><td class="num">$23 509</td><td class="num">$32 843</td><td>Auth, защита данных, online-экзамены, ISO/IEC 27001</td></tr>
+    <tr><td>IT&amp;S Lead</td><td>Опц.</td><td class="num">$0</td><td class="num">$40 257</td><td>Архитектура, закупки, регламенты, SLA, контракты</td></tr>
+    <tr class="total"><td colspan="2">Итого FTE</td><td class="num">$10 030</td><td class="num">$152 289</td><td></td></tr>
+  </tbody>
+</table>
+
+<h3>5d. MDM (OPEX, год на ~112 устройств)</h3>
+<table>
+  <thead><tr><th>Вариант</th><th class="num">$/устр/мес</th><th class="num">Год на ~112 устр.</th></tr></thead>
+  <tbody>
+    <tr class="rec"><td>Mosyle Business (Mac)</td><td class="num">$3</td><td class="num">$4 032</td></tr>
+    <tr><td>Jamf Now</td><td class="num">$4</td><td class="num">$5 376</td></tr>
+    <tr><td>Kandji (Mac, премиум)</td><td class="num">$7</td><td class="num">$9 408</td></tr>
+    <tr><td>Jamf Pro</td><td class="num">$8.50</td><td class="num">$11 424</td></tr>
+  </tbody>
+</table>
+
+<h3>5e. Security baseline (OPEX, год на ~112)</h3>
+<table>
+  <thead><tr><th>Статья</th><th class="num">Год</th></tr></thead>
+  <tbody>
+    <tr><td>EDR (SentinelOne / Falcon Go)</td><td class="num">$8 064—$13 440</td></tr>
+    <tr><td>Tailscale / Cloudflare Zero Trust</td><td class="num">$8 064—$9 408</td></tr>
+    <tr><td>FortiGate-101F License (1Y)</td><td class="num">$2 100—$2 300</td></tr>
+  </tbody>
+</table>
+
+<h3>5f. Железо сотрудников</h3>
+<ul>
+  <li><strong>A. Выкуп у inDrive</strong> по остаточной — кратно дешевле, зависит от их позиции.</li>
+  <li><strong>B. Закупка нового</strong> — MacBook Air ~$1 300, Pro ~$2 500. На ~112 чел = <strong>~$146 000—$280 000 one-time</strong>.</li>
+</ul>
+
+<h3>5g. Три сценария разделения <span class="src">(budget.csv, KZT, ~500 KZT/USD)</span></h3>
+<table>
+  <thead><tr><th>Сценарий</th><th>Что включает</th><th class="num">Год, KZT</th><th class="num">≈ USD</th></tr></thead>
+  <tbody>
+    <tr><td>Вариант 1. Частичное разделение</td><td>Wi-Fi, СКУД, GWS, Slack, поддержка инфры на ~112</td><td class="num">~29.6M</td><td class="num">~$59k</td></tr>
+    <tr><td>Вариант 2. Выкуп инфры у inDrive</td><td>+ ИБ-специалист, сетевой инженер, UPS</td><td class="num">~36.9M</td><td class="num">~$74k</td></tr>
+    <tr><td>Вариант 3. Полное разделение (с нуля)</td><td>+ интернет, СКС, оборудование, FTE</td><td class="num">~69.8M</td><td class="num">~$140k</td></tr>
+  </tbody>
+</table>
+
+<!-- ════════ СВОДКА ════════ -->
+<h2>6. Общий бюджет (2026 + 2027)</h2>
+<p class="phase-note">Базовый сценарий: оборудование (ноутбуки + сеть) передаёт inDrive → закупка не нужна, CAPEX ≈ $0. Токены AI Think Tank / AI Lab заложены отдельной строкой ~$12k/год. Детализация — во вкладках «По категориям» (по статьям) и «Платежи / cash-flow» (по месяцам).</p>
+<table>
+  <thead><tr><th>Год</th><th>Что</th><th class="num">OPEX / подписки + FTE</th><th class="num">One-time</th><th class="num">Итого за год</th></tr></thead>
+  <tbody>
+    <tr><td>2026</td><td>ramp: универ (июль) + команда + 1 junior FTE (сентябрь)</td><td class="num">~$27.7k + ~$10.8k FTE</td><td class="num">миграция $5—10k</td><td class="num">~$43.5—48.5k</td></tr>
+    <tr><td>2027</td><td>полный год: софт + AI + токены + MDM + интернет + Zoho + найм</td><td class="num">~$402k (€372k)</td><td class="num">железо $0</td><td class="num">~$402k база / ~$423k макс</td></tr>
+    <tr class="total"><td colspan="4">Общий 2026 + 2027 (база, без аудита)</td><td class="num">~$446—472k</td></tr>
+  </tbody>
+</table>
+<p class="phase-note">2026 — при помесячной оплате; при годовой предоплате подписок часть суммы 2027 смещается на 2026 (итог по двум годам не меняется). В 2026 командный софт и AI остаются на inDrive (в бюджет inVision не входят); FTE — только 1 junior сисадмин (~4 мес). 2027 база включает Zoho ($11k) и токены Think Tank/AI Lab (~$12k); с остальным департаментским софтом и research-стеком по аудиту (+$72–121k, вкл. research-фонд $25k) «загруженный» 2027 ≈ $495–544k, общий 2026+2027 ≈ ~$539–593k. Вне сметы: закупка железа — только если inDrive не передаёт оборудование (+$146–280k).</p>
+
+<!-- ════════ ВОПРОСЫ ════════ -->
+<h2>7. Открытые вопросы</h2>
+<ul>
+  <li><strong>DNS-сервис</strong> — выбрать (cloud DNS у регистратора vs GCP/Cloudflare). Блокер этапа 1.</li>
+  <li><strong>invisionu.education</strong> — статус регистрации, кто владелец.</li>
+  <li>Список <strong>доменов priority 3–4</strong> — какие точно закрываются, какие активны (childvisibility.* в регистрации).</li>
+  <li>InVision U: <strong>чат — Slack или Telegram?</strong></li>
+  <li>InVision U: <strong>основной GWS</strong> (multi-domain) или отдельный <strong>GWS for Education</strong>?</li>
+  <li>GWS: <strong>сотрудники — Enterprise Standard (112)</strong>, студенты — Business Starter (130) — решено.</li>
+  <li>Парк техники: <strong>выкуп у inDrive</strong> или новая закупка?</li>
+  <li>FTE этапа 3: нанимаем все 3–4 роли или совмещаем (sysadmin + network admin)?</li>
+  <li>Серверная комната — уточнить с <strong>Global Facility и Operations</strong>.</li>
+  <li>PACS / CCTV — уточнить с <strong>CorpSec</strong>.</li>
+  <li>Wi-Fi координация с inDrive — переговорки/Conference Hall, кто согласует частоты.</li>
+  <li>Кого <strong>хантим под сисадмина</strong> и к какому сроку?</li>
+  <li>Кто внутри inVision <strong>принимает финальные решения</strong> по бюджету?</li>
+</ul>
+
+<h2>8. Шаги</h2>
+<table>
+  <thead><tr><th>Когда</th><th>Что</th></tr></thead>
+  <tbody>
+    <tr><td>Май—Июн 2026</td><td>Согласовать бюджет этапа 2 с руководством, выбрать сценарий (комфорт / +B).</td></tr>
+    <tr><td>Май—Июн 2026</td><td>Подтвердить оплату Hetzner и поднять первые серверы.</td></tr>
+    <tr><td>Май—Июн 2026</td><td>Выбрать DNS-сервис и зарегистрировать/перенести <code>invisionu.education</code>.</td></tr>
+    <tr><td>Июн 2026</td><td>Список priority 2–3 доменов, статус по каждому.</td></tr>
+    <tr><td>Июн—Июл 2026</td><td>Нанять System Administrator — блокер этапа 2.</td></tr>
+    <tr><td>Июл 2026</td><td>Решить по InVision U: Slack или Telegram, GWS Edu или основной GWS.</td></tr>
+    <tr><td>Июл 2026</td><td>Запросить инвойсы у Google, Slack, Atlassian (под этап 2 на 112 сотрудников).</td></tr>
+    <tr><td>Авг 2026</td><td>Оплата подписок университета, заведение почт ~130 студентов, тестовая миграция.</td></tr>
+    <tr style="background: #ffe8e8;"><td class="deadline">До 01 сен 2026</td><td class="deadline">Готова инфра InVision U: почты, чат, рабочее пространство. Серверы развёрнуты.</td></tr>
+    <tr><td>Сен—Ноя 2026</td><td>Этап 2 — массовая миграция ~112 сотрудников inVision.</td></tr>
+    <tr><td>2027 TBD</td><td>Этап 3 — выбор сценария разделения (1/2/3 из CSV), оборудование, сеть, ИБ, MDM, FTE.</td></tr>
+  </tbody>
+</table>
+
+</div><!-- /tab-roadmap -->
+
+<!-- ════════ ВКЛАДКА: ПО КАТЕГОРИЯМ ════════ -->
+<div id="tab-categories" class="tab-panel">
+
+<h2>Бюджет по категориям (2026)</h2>
+<p class="phase-note">Частичный год (ramp): статьи включаются по мере подключения — университет с июля (~6 мес), ядро команды с сентября (~4 мес). Считаем pro-rated, помесячная оплата. Устройства и сеть в 2026 — на inDrive; командный софт и AI остаются на inDrive до 2027. Цифры верхнеуровневые, черновик.</p>
+
+<h3>1. Инфраструктура и хостинг</h3>
+<table>
+  <thead><tr><th>Инструмент</th><th class="num">$ за 2026</th></tr></thead>
+  <tbody>
+    <tr><td>Домены (портфель проектов)</td><td class="num">~$800</td></tr>
+    <tr><td>Hetzner Cloud (~7 мес)</td><td class="num">~$500</td></tr>
+    <tr><td>Cloudflare (Free)</td><td class="num">$0</td></tr>
+    <tr><td>Интернет fiber — своя сеть с 2027</td><td class="num">$0</td></tr>
+    <tr class="total"><td>Итого</td><td class="num">~$1 300</td></tr>
+  </tbody>
+</table>
+
+<h3>2. Основной софт</h3>
+<table>
+  <thead><tr><th>Инструмент</th><th class="num">$ за 2026</th></tr></thead>
+  <tbody>
+    <tr><td>Google Workspace — сотрудники (Enterprise ×112, с сент., ~4 мес)</td><td class="num">~$10 300</td></tr>
+    <tr><td>Slack Pro ×112 (с сент., ~4 мес)</td><td class="num">~$3 250</td></tr>
+    <tr><td>Jira Standard ×112 (с сент., ~4 мес)</td><td class="num">~$3 370</td></tr>
+    <tr><td>1Password Business ×112 (с сент., ~4 мес)</td><td class="num">~$3 600</td></tr>
+    <tr class="total"><td>Итого</td><td class="num">~$20 500</td></tr>
+  </tbody>
+</table>
+
+<h3>3. Безопасность и устройства</h3>
+<table>
+  <thead><tr><th>Инструмент</th><th class="num">$ за 2026</th></tr></thead>
+  <tbody>
+    <tr><td>MDM / EDR — устройства на inDrive в 2026</td><td class="num">$0</td></tr>
+    <tr class="total"><td>Итого</td><td class="num">$0</td></tr>
+  </tbody>
+</table>
+
+<h3>4. AI — общие инструменты</h3>
+<table>
+  <thead><tr><th>Инструмент</th><th class="num">$ за 2026</th></tr></thead>
+  <tbody>
+    <tr><td>ChatGPT / Claude — разворачиваем с 2027</td><td class="num">$0</td></tr>
+    <tr class="total"><td>Итого</td><td class="num">$0</td></tr>
+  </tbody>
+</table>
+
+<h3>5. AI — спец софт</h3>
+<table>
+  <thead><tr><th>Инструмент</th><th class="num">$ за 2026</th></tr></thead>
+  <tbody>
+    <tr><td>Midjourney / Recraft / Granola — с 2027</td><td class="num">$0</td></tr>
+    <tr class="total"><td>Итого</td><td class="num">$0</td></tr>
+  </tbody>
+</table>
+
+<h3>6. Университет (InVision U)</h3>
+<table>
+  <thead><tr><th>Инструмент</th><th class="num">$ за 2026</th></tr></thead>
+  <tbody>
+    <tr><td>MoodleCloud (LMS, годовая предоплата)</td><td class="num">~$410</td></tr>
+    <tr><td>Google Workspace — студенты (Starter ×130, с июля, ~6 мес)</td><td class="num">~$5 460</td></tr>
+    <tr class="total"><td>Итого</td><td class="num">~$5 870</td></tr>
+  </tbody>
+</table>
+
+<h3>7. Командный софт (дизайн / маркетинг / CRM)</h3>
+<table>
+  <thead><tr><th>Инструмент</th><th class="num">$ за 2026</th></tr></thead>
+  <tbody>
+    <tr><td>Zoho / Figma / Adobe / Miro / Getty / … — остаются на inDrive в 2026</td><td class="num">$0</td></tr>
+    <tr class="total"><td>Итого</td><td class="num">$0</td></tr>
+  </tbody>
+</table>
+
+<h3>8. Исследования (research-стек)</h3>
+<table>
+  <thead><tr><th>Инструмент</th><th class="num">$ за 2026</th></tr></thead>
+  <tbody>
+    <tr><td>QuestionPro / SPSS / Perplexity / Tremendous / Yasna / Fastuna — остаются на inDrive в 2026</td><td class="num">$0</td></tr>
+    <tr class="total"><td>Итого</td><td class="num">$0</td></tr>
+  </tbody>
+</table>
+
+<h3>9. Персонал (IT / R&amp;D) — GROSS, EUR</h3>
+<table>
+  <thead><tr><th>Роль</th><th class="num">$ за 2026 (≈€)</th></tr></thead>
+  <tbody>
+    <tr><td>System Administrator (Junior) — с сент., ~4 мес</td><td class="num">~$10 800 (€10k)</td></tr>
+    <tr class="total"><td>Итого</td><td class="num">~$10 800 (€10k)</td></tr>
+  </tbody>
+</table>
+
+<h3>10. Разовое (one-time)</h3>
+<table>
+  <thead><tr><th>Статья</th><th class="num">$</th></tr></thead>
+  <tbody>
+    <tr><td>Миграция почты / диска (авг–сен)</td><td class="num">$5 000—10 000</td></tr>
+    <tr><td>Оборудование (передаёт inDrive)</td><td class="num">$0</td></tr>
+    <tr class="total"><td>Итого</td><td class="num">$5 000—10 000</td></tr>
+  </tbody>
+</table>
+
+<h2>Итоги (2026)</h2>
+<table>
+  <thead><tr><th>Категория</th><th class="num">$ за 2026</th></tr></thead>
+  <tbody>
+    <tr><td>1. Инфраструктура и хостинг</td><td class="num">~$1 300</td></tr>
+    <tr><td>2. Основной софт</td><td class="num">~$20 500</td></tr>
+    <tr><td>3. Безопасность и устройства</td><td class="num">$0 (на inDrive)</td></tr>
+    <tr><td>4. AI — общие</td><td class="num">$0 (с 2027)</td></tr>
+    <tr><td>5. AI — спец софт</td><td class="num">$0 (с 2027)</td></tr>
+    <tr><td>6. Университет (InVision U)</td><td class="num">~$5 870</td></tr>
+    <tr><td>7. Командный софт</td><td class="num">$0 (на inDrive)</td></tr>
+    <tr><td>8. Исследования (research)</td><td class="num">$0 (на inDrive)</td></tr>
+    <tr class="total"><td>Итого софт + инфра (1–8)</td><td class="num">~$27 700</td></tr>
+    <tr><td>9. Персонал (FTE, 1 junior)</td><td class="num">~$10 800 (€10k)</td></tr>
+    <tr class="total"><td>Итого 2026 (recurring + FTE)</td><td class="num">~$38 500</td></tr>
+    <tr><td>10. Разовое (one-time, миграция)</td><td class="num">$5 000—10 000</td></tr>
+    <tr class="total"><td>Итого 2026 (всё, вкл. one-time)</td><td class="num">~$43 500—48 500</td></tr>
+  </tbody>
+</table>
+<p class="phase-note">2026 — год запуска: командный софт (7), исследования (8) и AI (4–5) остаются на inDrive и попадают в бюджет inVision только с 2027 (см. «Бюджет по категориям (2027)» ниже). Устройства/сеть — на inDrive, поэтому MDM/EDR и интернет-канал = $0 в 2026. FTE в 2026 — только 1 junior сисадмин (старт ~сентябрь — допущение, уточнить). Полный run-rate всех категорий разворачивается в 2027.</p>
+
+<hr style="border:none;border-top:1px solid #ddd;margin:32px 0;">
+
+<h2>Бюджет по категориям (2027)</h2>
+<p class="phase-note">Тот же бюджет 2027, разложенный по смысловым категориям. В списках — что входит; деньги — в «Итогах» внизу. Полный год; цифры верхнеуровневые.</p>
+
+<h3>1. Инфраструктура и хостинг</h3>
+<table>
+  <thead><tr><th>Инструмент</th><th class="num">$/год</th></tr></thead>
+  <tbody>
+    <tr><td>Домены (портфель проектов)</td><td class="num">~$800</td></tr>
+    <tr><td>Hetzner Cloud (серверы + бэкапы)</td><td class="num">~$900</td></tr>
+    <tr><td>Cloudflare (DNS / CDN / WAF, Free)</td><td class="num">$0</td></tr>
+    <tr><td>Интернет 300 Mbps fiber</td><td class="num">~$7 000</td></tr>
+    <tr><td>Сайты проектов (на Webflow — см. кат. 7)</td><td class="num">в кат. 7</td></tr>
+    <tr class="total"><td>Итого</td><td class="num">~$8 700</td></tr>
+  </tbody>
+</table>
+
+<h3>2. Основной софт</h3>
+<table>
+  <thead><tr><th>Инструмент</th><th class="num">$/год</th></tr></thead>
+  <tbody>
+    <tr><td>Google Workspace — сотрудники (Enterprise ×112)</td><td class="num">~$30 900</td></tr>
+    <tr><td>Slack Pro ×112</td><td class="num">~$9 700</td></tr>
+    <tr><td>Jira Standard ×112</td><td class="num">~$10 100</td></tr>
+    <tr><td>1Password Business ×112</td><td class="num">~$10 700</td></tr>
+    <tr class="total"><td>Итого</td><td class="num">~$61 400</td></tr>
+  </tbody>
+</table>
+
+<h3>3. Безопасность и устройства</h3>
+<table>
+  <thead><tr><th>Инструмент</th><th class="num">$/год</th></tr></thead>
+  <tbody>
+    <tr><td>MDM — Jamf Pro ×112</td><td class="num">~$11 400</td></tr>
+    <tr><td>EDR — Jamf Protect (macOS, ~97 устр.) <em>опц.</em></td><td class="num">~$7 000</td></tr>
+    <tr><td>EDR — ESET (Windows, ~15 устр.) <em>опц.</em></td><td class="num">~$750</td></tr>
+    <tr><td>SSO (GWS + 2FA)</td><td class="num">$0</td></tr>
+    <tr class="total"><td>Итого (без EDR)</td><td class="num">~$11 400</td></tr>
+  </tbody>
+</table>
+
+<h3>4. AI — общие инструменты</h3>
+<table>
+  <thead><tr><th>Инструмент</th><th class="num">$/год</th></tr></thead>
+  <tbody>
+    <tr><td>ChatGPT / Claude — ассистенты ×112 (80%×$20 + 20%×$100)</td><td class="num">~$48 400</td></tr>
+    <tr><td>Think Tank / AI Lab — токены (API)</td><td class="num">~$12 000</td></tr>
+    <tr class="total"><td>Итого</td><td class="num">~$60 400</td></tr>
+  </tbody>
+</table>
+
+<h3>5. AI — спец софт</h3>
+<table>
+  <thead><tr><th>Инструмент</th><th class="num">$/год</th></tr></thead>
+  <tbody>
+    <tr><td>Midjourney (генерация картинок)</td><td class="num">~$1 000—3 000</td></tr>
+    <tr><td>Recraft (картинки / вектор)</td><td class="num">~$500—2 000</td></tr>
+    <tr><td>Granola (AI-заметки, вся команда ×112, Business)</td><td class="num">~$18 800</td></tr>
+    <tr class="total"><td>Итого</td><td class="num">~$20 000—24 000</td></tr>
+  </tbody>
+</table>
+
+<h3>6. Университет (InVision U)</h3>
+<table>
+  <thead><tr><th>Инструмент</th><th class="num">$/год</th></tr></thead>
+  <tbody>
+    <tr><td>MoodleCloud (LMS)</td><td class="num">~$410</td></tr>
+    <tr><td>Google Workspace — студенты (Starter ×130)</td><td class="num">~$10 900</td></tr>
+    <tr class="total"><td>Итого</td><td class="num">~$11 300</td></tr>
+  </tbody>
+</table>
+
+<h3>7. Командный софт (дизайн / маркетинг / CRM)</h3>
+<table>
+  <thead><tr><th>Инструмент</th><th class="num">$/год</th></tr></thead>
+  <tbody>
+    <tr><td>Zoho CRM</td><td class="num">$11 000</td></tr>
+    <tr><td>Figma</td><td class="num">~$3 000—5 000</td></tr>
+    <tr><td>Adobe Creative Cloud</td><td class="num">~$6 000—10 000</td></tr>
+    <tr><td>Miro</td><td class="num">~$2 000—6 000</td></tr>
+    <tr><td>Getty Images</td><td class="num">~$2 000—6 000</td></tr>
+    <tr><td>Mailchimp</td><td class="num">~$2 000—8 000</td></tr>
+    <tr><td>Zapier</td><td class="num">~$1 000—4 000</td></tr>
+    <tr><td>Webflow</td><td class="num">~$2 000—8 000</td></tr>
+    <tr><td>HotKey (WhatsApp)</td><td class="num">~$1 000—5 000</td></tr>
+    <tr class="total"><td>Итого</td><td class="num">~$30 000—63 000</td></tr>
+  </tbody>
+</table>
+
+<h3>8. Исследования (research-стек)</h3>
+<table>
+  <thead><tr><th>Инструмент</th><th class="num">$/год</th></tr></thead>
+  <tbody>
+    <tr><td>QuestionPro — опросы (3 лиц.)</td><td class="num">~$3 000—12 000</td></tr>
+    <tr><td>SPSS — статистика (1 лиц.)</td><td class="num">~$1 200—4 000</td></tr>
+    <tr><td>Perplexity Max — AI-поиск (2 лиц.)</td><td class="num">~$4 000</td></tr>
+    <tr><td>Tremendous / Yasna.ai / Fastuna — доступ</td><td class="num">$0 (доступ)</td></tr>
+    <tr><td>Research-фонд — пополнения (выплаты участникам, кредиты)</td><td class="num">~$25 000</td></tr>
+    <tr class="total"><td>Итого (лицензии ~$8—20k + фонд $25k)</td><td class="num">~$33 000—45 000</td></tr>
+  </tbody>
+</table>
+
+<h3>9. Персонал (IT / R&amp;D) — GROSS, EUR</h3>
+<table>
+  <thead><tr><th>Роль</th><th class="num">$/год (≈€)</th></tr></thead>
+  <tbody>
+    <tr><td>System Administrator Lead</td><td class="num">~$32 400 (€30k)</td></tr>
+    <tr><td>System Administrator (Junior)</td><td class="num">~$32 400 (€30k)</td></tr>
+    <tr><td>R&amp;D Engineer × 2</td><td class="num">~$172 800 (€160k)</td></tr>
+    <tr class="total"><td>Итого</td><td class="num">~$237 600 (€220k)</td></tr>
+  </tbody>
+</table>
+
+<h3>10. Разовое (one-time)</h3>
+<table>
+  <thead><tr><th>Статья</th><th class="num">$</th></tr></thead>
+  <tbody>
+    <tr><td>Миграция почты / диска</td><td class="num">$5 000—10 000</td></tr>
+    <tr><td>Оборудование (передаёт inDrive)</td><td class="num">$0</td></tr>
+    <tr class="total"><td>Итого</td><td class="num">$5 000—10 000</td></tr>
+  </tbody>
+</table>
+
+<h2>Итоги (2027)</h2>
+<table>
+  <thead><tr><th>Категория</th><th class="num">$/год</th></tr></thead>
+  <tbody>
+    <tr><td>1. Инфраструктура и хостинг</td><td class="num">~$8 700</td></tr>
+    <tr><td>2. Основной софт</td><td class="num">~$61 400</td></tr>
+    <tr><td>3. Безопасность и устройства (без EDR)</td><td class="num">~$11 400</td></tr>
+    <tr><td>4. AI — общие (вкл. токены $12k)</td><td class="num">~$60 400</td></tr>
+    <tr><td>5. AI — спец софт</td><td class="num">~$20 000—24 000</td></tr>
+    <tr><td>6. Университет (InVision U)</td><td class="num">~$11 300</td></tr>
+    <tr><td>7. Командный софт</td><td class="num">~$30 000—63 000</td></tr>
+    <tr><td>8. Исследования (research: лицензии $8—20k + фонд $25k)</td><td class="num">~$33 000—45 000</td></tr>
+    <tr class="total"><td>Итого софт + инфра (1–8)</td><td class="num">~$237 000—285 000</td></tr>
+    <tr><td>9. Персонал (FTE)</td><td class="num">~$238 000 (€220k)</td></tr>
+    <tr class="total"><td>Итого 2027 (recurring + FTE)</td><td class="num">~$475 000—523 000</td></tr>
+    <tr><td>EDR — Jamf Protect (Mac) + ESET (Win), опц.</td><td class="num">+$7 000—11 000</td></tr>
+    <tr><td>10. Разовое (one-time)</td><td class="num">$5 000—10 000</td></tr>
+  </tbody>
+</table>
+<p class="phase-note">Командный софт (7) и AI-спец (5) — пока оценка, нужны места/планы по инструментам. Исследования (8): лицензии ~$8—20k + research-фонд $25k (пополнения Tremendous/Yasna/Fastuna). Токены Think Tank / AI Lab заложены ~$12k/год (в кат. 4). EDR разбит по ОС: Jamf Protect (Mac) + ESET (Windows); split парка ~97 Mac + ~15 Win — оценочный, уточнить. Оборудование — $0 по базовому сценарию (риск +$146–280k, если inDrive не передаёт).</p>
+
+<h3>Допущения и риски</h3>
+<div class="alert">
+  <strong>На что обратить внимание:</strong>
+  <ul style="margin:6px 0 0 20px;">
+    <li><strong>Головы (на оба года): 112 сотрудников + 130 студентов = 242.</strong> Источник — лист «Список IT» в файле сотрудников Spark.</li>
+    <li><strong>GWS: сотрудники — Enterprise Standard, студенты — Business Starter.</strong> Slack, Jira, 1Password, MDM, AI, EDR — только на 112 сотрудников. При аккредитации InVision U студентов → бесплатный GWS for Education (−~$11k/год).</li>
+    <li><strong>MDM — Jamf Pro</strong> (~$11.4k). <strong>SSO не закладываем</strong> (GWS + 2FA); SAML-апгрейд ~$27k/год — при штате &gt;250 или compliance.</li>
+    <li><strong>Командный / департаментский софт + research:</strong> Zoho ~$11k подтверждён; остальное (Figma, Miro, Recraft, Adobe, Getty, Midjourney, Granola, Mailchimp, Zapier, Webflow, HotKey + research-стек) — ~$72—121k оценка (вкл. research-фонд $25k), нужны места/планы. «Shadow IT» поверх основного стека.</li>
+    <li><strong>AI Think Tank + AI Lab — отдельно, в токенах (API).</strong> В подписки $20/$100 не входят; заложено ~$12k/год (в базе 2027).</li>
+    <li><strong>Найм — €220k из €372k.</strong> Основной драйвер бюджета — зарплаты, не подписки (из них R&amp;D = €160k).</li>
+    <li><strong>GROSS ≠ полная стоимость работодателя.</strong> Через EOR (Deel) или с соц.взносами добавьте сверху ~10–40% → на €220k это +€22—88k.</li>
+    <li><strong>Своя сеть без отдельного network-админа</strong> — закрывает её System Administrator Lead? Если нужна отдельная роль, +€20—28k/год.</li>
+    <li><strong>MoodleCloud</strong> (managed): Small (≤200 польз., 5 GB) ~$410/год; если студентов &gt;200 или &gt;5 GB под видео — Medium (500 польз., 20 GB) ~$940/год. Оплата годовая вперёд (AUD).</li>
+  </ul>
+</div>
+
+</div><!-- /tab-categories -->
+
+<!-- ════════ ВКЛАДКА: ПЛАТЕЖИ / CASH-FLOW ════════ -->
+<div id="tab-cashflow" class="tab-panel">
+
+<h2>Платежи / cash-flow</h2>
+<p class="phase-note">Сейчас июнь 2026 — показываем <strong>оставшийся 2026 с июля</strong> (платим помесячно). <strong>2027 — один годовой чек</strong> (подписки оплачиваем разом). ЗП — GROSS. Цифры верхнеуровневые.</p>
+
+<h3>2026 — помесячно (июль–декабрь)</h3>
+<div style="overflow-x:auto;">
+<table>
+  <thead>
+    <tr><th>Статья</th><th class="num">Июль</th><th class="num">Авг</th><th class="num">Сен</th><th class="num">Окт</th><th class="num">Ноя</th><th class="num">Дек</th><th class="num">Итого H2</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Инфра (Hetzner + домены)</td><td class="num">$110</td><td class="num">$110</td><td class="num">$110</td><td class="num">$110</td><td class="num">$110</td><td class="num">$110</td><td class="num">~$660</td></tr>
+    <tr><td>GWS Starter — студенты (130)</td><td class="num">$910</td><td class="num">$910</td><td class="num">$910</td><td class="num">$910</td><td class="num">$910</td><td class="num">$910</td><td class="num">~$5 460</td></tr>
+    <tr><td>MoodleCloud (LMS, годовая)</td><td class="num">$410</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">~$410</td></tr>
+    <tr><td>GWS Enterprise — сотрудники (112)</td><td class="num">—</td><td class="num">—</td><td class="num">$2 576</td><td class="num">$2 576</td><td class="num">$2 576</td><td class="num">$2 576</td><td class="num">~$10 300</td></tr>
+    <tr><td>Slack Pro (112)</td><td class="num">—</td><td class="num">—</td><td class="num">$812</td><td class="num">$812</td><td class="num">$812</td><td class="num">$812</td><td class="num">~$3 250</td></tr>
+    <tr><td>Jira Standard (112)</td><td class="num">—</td><td class="num">—</td><td class="num">$843</td><td class="num">$843</td><td class="num">$843</td><td class="num">$843</td><td class="num">~$3 370</td></tr>
+    <tr><td>1Password (112)</td><td class="num">—</td><td class="num">—</td><td class="num">$890</td><td class="num">$890</td><td class="num">$890</td><td class="num">$890</td><td class="num">~$3 560</td></tr>
+    <tr><td>System Administrator (Junior, FTE)</td><td class="num">—</td><td class="num">—</td><td class="num">$2 700</td><td class="num">$2 700</td><td class="num">$2 700</td><td class="num">$2 700</td><td class="num">~$10 800</td></tr>
+    <tr><td>Миграция почты / диска (разово)</td><td class="num">—</td><td class="num">$2.5—5k</td><td class="num">$2.5—5k</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">$5—10k</td></tr>
+    <tr class="total"><td>Итого / мес</td><td class="num">~$1 430</td><td class="num">~$3.5—6k</td><td class="num">~$11.3—13.8k</td><td class="num">~$8 840</td><td class="num">~$8 840</td><td class="num">~$8 840</td><td class="num">~$43—48k</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="phase-note">Пик — <strong>сен–дек ≈ ~$8.8k/мес</strong> (exit-run-rate, мост к 2027). Инфра (Hetzner ~$70 + домены) идёт фоном; MoodleCloud и миграция — разовые. <strong>Итого H2 2026 ≈ ~$43—48k.</strong></p>
+
+<h3>2027 — годовой чек (оплата разом)</h3>
+<p class="phase-note">Что входит в годовой платёж 2027. Жёлтая строка — блок с подытогом, под ней развёрнуты статьи; внизу — максимум. (Структура как в «По категориям».)</p>
+<table>
+  <thead><tr><th>Блок / статья</th><th class="num">$/год</th></tr></thead>
+  <tbody>
+    <tr class="rec"><td>База</td><td class="num">~$402 000</td></tr>
+    <tr><td style="padding-left:28px">Домены (портфель)</td><td class="num">~$800</td></tr>
+    <tr><td style="padding-left:28px">Hetzner Cloud (серверы + бэкапы)</td><td class="num">~$900</td></tr>
+    <tr><td style="padding-left:28px">Интернет 300 Mbps fiber</td><td class="num">~$7 000</td></tr>
+    <tr><td style="padding-left:28px">GWS Enterprise — сотрудники (112)</td><td class="num">~$30 900</td></tr>
+    <tr><td style="padding-left:28px">GWS Starter — студенты (130)</td><td class="num">~$10 900</td></tr>
+    <tr><td style="padding-left:28px">Slack Pro (112)</td><td class="num">~$9 700</td></tr>
+    <tr><td style="padding-left:28px">Jira Standard (112)</td><td class="num">~$10 100</td></tr>
+    <tr><td style="padding-left:28px">1Password (112)</td><td class="num">~$10 700</td></tr>
+    <tr><td style="padding-left:28px">MDM — Jamf Pro (112)</td><td class="num">~$11 400</td></tr>
+    <tr><td style="padding-left:28px">MoodleCloud (LMS)</td><td class="num">~$410</td></tr>
+    <tr><td style="padding-left:28px">AI общие — ChatGPT / Claude (112)</td><td class="num">~$48 400</td></tr>
+    <tr><td style="padding-left:28px">AI токены — Think Tank / AI Lab</td><td class="num">~$12 000</td></tr>
+    <tr><td style="padding-left:28px">Zoho CRM</td><td class="num">~$11 000</td></tr>
+    <tr><td style="padding-left:28px">Персонал (FTE: 2 сисадм. + 2 R&amp;D, GROSS)</td><td class="num">~$237 600</td></tr>
+    <tr class="rec"><td>EDR — защита устройств (опц.)</td><td class="num">~$8 000—11 000</td></tr>
+    <tr><td style="padding-left:28px">Jamf Protect — macOS (~97)</td><td class="num">~$7 000</td></tr>
+    <tr><td style="padding-left:28px">ESET — Windows (~15)</td><td class="num">~$750</td></tr>
+    <tr class="rec"><td>Департаментский + research-софт (оценка)</td><td class="num">~$48 000—96 000</td></tr>
+    <tr><td style="padding-left:28px">AI спец — Midjourney</td><td class="num">~$1 000—3 000</td></tr>
+    <tr><td style="padding-left:28px">AI спец — Recraft</td><td class="num">~$500—2 000</td></tr>
+    <tr><td style="padding-left:28px">AI спец — Granola (112, Business)</td><td class="num">~$18 800</td></tr>
+    <tr><td style="padding-left:28px">Figma</td><td class="num">~$3 000—5 000</td></tr>
+    <tr><td style="padding-left:28px">Adobe Creative Cloud</td><td class="num">~$6 000—10 000</td></tr>
+    <tr><td style="padding-left:28px">Miro</td><td class="num">~$2 000—6 000</td></tr>
+    <tr><td style="padding-left:28px">Getty Images</td><td class="num">~$2 000—6 000</td></tr>
+    <tr><td style="padding-left:28px">Mailchimp</td><td class="num">~$2 000—8 000</td></tr>
+    <tr><td style="padding-left:28px">Zapier</td><td class="num">~$1 000—4 000</td></tr>
+    <tr><td style="padding-left:28px">Webflow</td><td class="num">~$2 000—8 000</td></tr>
+    <tr><td style="padding-left:28px">HotKey (WhatsApp)</td><td class="num">~$1 000—5 000</td></tr>
+    <tr><td style="padding-left:28px">QuestionPro (3 лиц.)</td><td class="num">~$3 000—12 000</td></tr>
+    <tr><td style="padding-left:28px">SPSS (1 лиц.)</td><td class="num">~$1 200—4 000</td></tr>
+    <tr><td style="padding-left:28px">Perplexity Max (2 лиц.)</td><td class="num">~$4 000</td></tr>
+    <tr class="rec"><td>Research-фонд</td><td class="num">~$25 000</td></tr>
+    <tr><td style="padding-left:28px">Tremendous / Yasna / Fastuna — пополнения (выплаты участникам, кредиты)</td><td class="num">~$25 000</td></tr>
+    <tr class="rec"><td>Разовое (one-time)</td><td class="num">$5 000—10 000</td></tr>
+    <tr><td style="padding-left:28px">Миграция почты / диска (если не закрыта в 2026)</td><td class="num">$5 000—10 000</td></tr>
+    <tr class="total"><td>Максимум 2027 (всё, годовым чеком)</td><td class="num">~$544 000</td></tr>
+  </tbody>
+</table>
+<p class="phase-note">Миграция обычно в 2026 → 2027 ≈ <strong>~$534k</strong>. Департаментский + research — оценочные вилки (нижняя граница ниже потолка). Годовая предоплата подписок часто даёт <strong>−10–20%</strong> на подписочную часть → ниже потолка. ЗП = GROSS.</p>
+
+</div><!-- /tab-cashflow -->
+
+<script>
+(function() {
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+      document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+      window.scrollTo(0, 0);
+    });
+  });
+})();
+</script>
+
+<script>
+(function() {
+  const items = [
+    // Этап 1 — инфра
+    { id: 'hetzner', name: 'Hetzner Cloud + Cloudflare', cat: 'infra', enabled: true, defaultQty: 1, unit: 'flat',
+      tiers: [
+        { name: '2–3 сервера + Volume + бэкапы (~€700/год)', annual: 800, dflt: true },
+      ]},
+    { id: 'domains', name: 'Домены (18 шт + DNS)', cat: 'infra', enabled: true, defaultQty: 1, unit: 'flat',
+      tiers: [
+        { name: 'Только Pri 1–2 (DNS + invisionu + invision) — CSV mid', annual: 270 },
+        { name: 'Pri 1–3 (активные проекты) — CSV mid', annual: 610, dflt: true },
+        { name: 'Все 18 + DNS (включая закрывающиеся) — CSV mid', annual: 1264 },
+      ]},
+
+    // Этап 2 — Must-have
+    { id: 'gws', name: 'Google Workspace (сотрудники)', cat: 'must', enabled: true, defaultQty: 130, unit: 'user',
+      tiers: [
+        { name: 'Business Starter (list price)', annual: 84 },
+        { name: 'Business Standard ★ (CSV $13.60/мес)', annual: 163, dflt: true },
+        { name: 'Business Plus (list price)', annual: 264 },
+        { name: 'Enterprise Standard (CSV $27/мес max)', annual: 324 },
+        { name: 'Frontline Standard (CSV $12/мес max)', annual: 144 },
+      ]},
+    { id: 'gws-edu', name: 'GWS Education (студенты + универ)', cat: 'must', enabled: true, defaultQty: 70, unit: 'user',
+      tiers: [
+        { name: 'Education Fundamentals (бесплатно)', annual: 0, dflt: true },
+        { name: 'Education Standard (~$3/студ/год)', annual: 3 },
+        { name: 'Education Plus (~$5/студ/год)', annual: 5 },
+        { name: 'Business Standard (если без аккредитации)', annual: 168 },
+      ]},
+    { id: 'slack', name: 'Чат (мессенджер)', cat: 'must', enabled: true, defaultQty: 200, unit: 'user',
+      tiers: [
+        { name: 'Slack Pro', annual: 87, dflt: true },
+        { name: 'Slack Business+ (SAML SSO)', annual: 180 },
+        { name: 'Slack Enterprise Grid', annual: 240 },
+        { name: 'Telegram (бесплатно)', annual: 0 },
+      ]},
+    { id: 'jira', name: 'Jira', cat: 'must', enabled: true, defaultQty: 130, unit: 'user',
+      tiers: [
+        { name: 'Standard', annual: 90.36, dflt: true },
+        { name: 'Premium', annual: 162.36 },
+        { name: 'Standard + Atlassian Guard (SAML)', annual: 150.36 },
+      ]},
+    { id: 'pwd', name: 'Менеджер паролей', cat: 'must', enabled: true, defaultQty: 200, unit: 'user',
+      tiers: [
+        { name: '1Password Business ★', annual: 95.88, dflt: true },
+        { name: 'Bitwarden Business', annual: 60 },
+      ]},
+
+    // Этап 2 — Nice-to-have
+    { id: 'wiki', name: 'Вики', cat: 'nice', enabled: false, defaultQty: 200, unit: 'user',
+      tiers: [
+        { name: 'Confluence Standard', annual: 72.60, dflt: true },
+        { name: 'Confluence Premium', annual: 138.60 },
+        { name: 'Notion Plus', annual: 120 },
+        { name: 'Notion Business', annual: 216 },
+      ]},
+    { id: 'figma', name: 'Figma (editors)', cat: 'nice', enabled: false, defaultQty: 30, unit: 'editor',
+      tiers: [
+        { name: 'Professional', annual: 180, dflt: true },
+        { name: 'Organization', annual: 540 },
+      ]},
+    { id: 'miro', name: 'Miro', cat: 'nice', enabled: false, defaultQty: 100, unit: 'user',
+      tiers: [
+        { name: 'Starter', annual: 96, dflt: true },
+        { name: 'Business', annual: 192 },
+      ]},
+    { id: 'loom', name: 'Loom (async-видео)', cat: 'nice', enabled: false, defaultQty: 30, unit: 'user',
+      tiers: [
+        { name: 'Business', annual: 150, dflt: true },
+      ]},
+    { id: 'sentry', name: 'Sentry (error tracking)', cat: 'nice', enabled: false, defaultQty: 1, unit: 'flat',
+      tiers: [
+        { name: 'Team', annual: 1500, dflt: true },
+        { name: 'Business', annual: 3000 },
+      ]},
+    { id: 'grafana', name: 'Grafana Cloud', cat: 'nice', enabled: false, defaultQty: 1, unit: 'flat',
+      tiers: [
+        { name: 'Pro', annual: 1000, dflt: true },
+        { name: 'Advanced', annual: 2000 },
+      ]},
+    { id: 'status', name: 'Statuspage', cat: 'nice', enabled: false, defaultQty: 1, unit: 'flat',
+      tiers: [
+        { name: 'Standard', annual: 800, dflt: true },
+      ]},
+    { id: 'backup', name: 'Spanning Backup (GWS)', cat: 'nice', enabled: false, defaultQty: 200, unit: 'user',
+      tiers: [
+        { name: 'GWS Backup', annual: 40, dflt: true },
+      ]},
+    { id: 'vpn', name: 'Tailscale (Zero Trust)', cat: 'nice', enabled: false, defaultQty: 200, unit: 'user',
+      tiers: [
+        { name: 'Business', annual: 72, dflt: true },
+        { name: 'Cloudflare Zero Trust', annual: 84 },
+      ]},
+
+    // Этап 3 — оборудование (one-time CAPEX)
+    { id: 'edge-router', name: 'Edge Router', cat: 'equip', costType: 'capex', enabled: false, defaultQty: 1, unit: 'unit',
+      tiers: [
+        { name: 'MikroTik RB4011', annual: 290, dflt: true },
+        { name: 'FortiGate-101F', annual: 4700 },
+      ]},
+    { id: 'l3-switch', name: 'L3 Switch', cat: 'equip', costType: 'capex', enabled: false, defaultQty: 1, unit: 'unit',
+      tiers: [
+        { name: 'не нужен (Edge Router тянет VLAN)', annual: 0, dflt: true },
+        { name: 'MikroTik CRS309-1G-8S+ (CSV min $348)', annual: 348 },
+        { name: 'MikroTik CRS317-1G-16S+RM (CSV max $638)', annual: 638 },
+      ]},
+    { id: 'l2-poe', name: 'L2 PoE Switch', cat: 'equip', costType: 'capex', enabled: false, defaultQty: 1, unit: 'unit',
+      tiers: [
+        { name: 'MikroTik CRS354-48P', annual: 1255, dflt: true },
+        { name: 'Cisco C9200L-48P', annual: 6972 },
+      ]},
+    { id: 'l2-nopoe', name: 'L2 non-PoE Switch', cat: 'equip', costType: 'capex', enabled: false, defaultQty: 1, unit: 'unit',
+      tiers: [
+        { name: 'не нужен', annual: 0, dflt: true },
+        { name: 'MikroTik CRS354-48G', annual: 901 },
+        { name: 'Cisco C9200L-48T', annual: 4318 },
+      ]},
+    { id: 'wlc', name: 'WLC (Wi-Fi controller)', cat: 'equip', costType: 'capex', enabled: false, defaultQty: 1, unit: 'unit',
+      tiers: [
+        { name: 'UniFi Cloud Key Gen2', annual: 180, dflt: true },
+        { name: 'HPE Aruba', annual: 734 },
+      ]},
+    { id: 'wifi-ap', name: 'Wi-Fi Access Points', cat: 'equip', costType: 'capex', enabled: false, defaultQty: 7, unit: 'unit',
+      tiers: [
+        { name: 'Aruba Instant On AP25', annual: 333, dflt: true },
+        { name: 'Ubiquiti U7-Pro-max', annual: 445 },
+      ]},
+    { id: 'ups', name: 'UPS', cat: 'equip', costType: 'capex', enabled: false, defaultQty: 1, unit: 'unit',
+      tiers: [
+        { name: 'HPE R5000 G2', annual: 4696, dflt: true },
+        { name: 'APC Smart-UPS SRT5KRMXLI', annual: 6730 },
+      ]},
+    { id: 'rack', name: 'Rack 24U', cat: 'equip', costType: 'capex', enabled: false, defaultQty: 1, unit: 'unit',
+      tiers: [
+        { name: 'SHIP 24U', annual: 426, dflt: true },
+        { name: 'APC NetShelter SX 24U', annual: 2000 },
+      ]},
+    { id: 'cabling', name: 'LAN cabling', cat: 'equip', costType: 'capex', enabled: false, defaultQty: 1, unit: 'flat',
+      tiers: [
+        { name: 'не требуется', annual: 0, dflt: true },
+        { name: 'новая прокладка', annual: 6423 },
+      ]},
+
+    // Этап 3 — интернет + MDM + security (OPEX/год)
+    { id: 'internet', name: 'Интернет 300 Mbps Fiber', cat: 'ops3', enabled: false, defaultQty: 1, unit: 'flat',
+      tiers: [
+        { name: 'SmartNet (без резерва)', annual: 7043, dflt: true },
+        { name: 'AsTi Partners (+резервный канал)', annual: 23710 },
+      ]},
+    { id: 'mdm', name: 'MDM (управление устройствами)', cat: 'ops3', enabled: false, defaultQty: 200, unit: 'user',
+      tiers: [
+        { name: 'Mosyle Business (Mac) ★', annual: 36, dflt: true },
+        { name: 'Jamf Now', annual: 48 },
+        { name: 'Kandji (Mac, премиум)', annual: 84 },
+        { name: 'Jamf Pro', annual: 102 },
+      ]},
+    { id: 'edr', name: 'EDR (антивирус/EDR)', cat: 'ops3', enabled: false, defaultQty: 200, unit: 'user',
+      tiers: [
+        { name: 'SentinelOne / Falcon Go', annual: 72, dflt: true },
+        { name: 'премиум-уровень', annual: 120 },
+      ]},
+    { id: 'forti-lic', name: 'FortiGate License (1Y)', cat: 'ops3', enabled: false, defaultQty: 1, unit: 'flat',
+      tiers: [
+        { name: 'Только если Edge Router = FortiGate', annual: 2300, dflt: true },
+      ]},
+
+    // Этап 3 — FTE (OPEX/год)
+    { id: 'fte-sysadmin', name: 'System Administrator (mandatory)', cat: 'fte', enabled: false, defaultQty: 1, unit: 'fte',
+      tiers: [
+        { name: 'Junior+ (CSV min $10 030)', annual: 10030, dflt: true },
+        { name: 'Middle+/Senior (CSV max $25 077)', annual: 25077 },
+      ]},
+    { id: 'fte-netadmin', name: 'Network Administrator', cat: 'fte', enabled: false, defaultQty: 1, unit: 'fte',
+      tiers: [
+        { name: 'Middle', annual: 18863, dflt: true },
+        { name: 'Middle+/Senior', annual: 29035 },
+      ]},
+    { id: 'fte-sec', name: 'Security Administrator', cat: 'fte', enabled: false, defaultQty: 1, unit: 'fte',
+      tiers: [
+        { name: 'Middle', annual: 23509, dflt: true },
+        { name: 'Middle+/Senior', annual: 32843 },
+      ]},
+    { id: 'fte-lead', name: 'IT&S Lead (опц.)', cat: 'fte', enabled: false, defaultQty: 1, unit: 'fte',
+      tiers: [
+        { name: 'Min', annual: 28140, dflt: true },
+        { name: 'Max', annual: 40257 },
+      ]},
+  ];
+
+  // Initialize state
+  const state = items.map(item => ({
+    enabled: item.enabled,
+    tierIndex: Math.max(0, item.tiers.findIndex(t => t.dflt)),
+    qty: item.defaultQty
+  }));
+
+  const presets = {
+    min: [
+      ['hetzner', 0, 1],
+      ['domains', 0, 1],
+      ['gws', 0, 130],
+      ['gws-edu', 0, 70],
+      ['slack', 0, 200],
+      ['jira', 0, 130],
+      ['pwd', 1, 200],
+    ],
+    comfort: [
+      ['hetzner', 0, 1],
+      ['domains', 1, 1],
+      ['gws', 1, 130],
+      ['gws-edu', 0, 70],
+      ['slack', 0, 200],
+      ['jira', 0, 130],
+      ['pwd', 0, 200],
+    ],
+    light: [
+      ['hetzner', 0, 1],
+      ['domains', 1, 1],
+      ['gws', 1, 130],
+      ['gws-edu', 0, 70],
+      ['slack', 0, 200],
+      ['jira', 0, 130],
+      ['pwd', 0, 200],
+      ['wiki', 0, 200],
+      ['sentry', 0, 1],
+      ['status', 0, 1],
+      ['backup', 0, 200],
+    ],
+    // Этап 3 база = light + базовое оборудование (MikroTik/Ubiquiti) + 1 sysadmin + Mosyle + SmartNet
+    e3base: [
+      ['hetzner', 0, 1],
+      ['domains', 1, 1],
+      ['gws', 1, 130],
+      ['gws-edu', 0, 70],
+      ['slack', 0, 200],
+      ['jira', 0, 130],
+      ['pwd', 0, 200],
+      ['wiki', 0, 200],
+      ['sentry', 0, 1],
+      ['status', 0, 1],
+      ['backup', 0, 200],
+      // Этап 3 — базовая конфигурация
+      ['edge-router', 0, 1],   // MikroTik
+      ['l2-poe', 0, 1],         // MikroTik
+      ['wlc', 0, 1],            // UniFi
+      ['wifi-ap', 0, 7],        // Aruba Instant On
+      ['ups', 0, 1],            // HPE
+      ['rack', 0, 1],           // SHIP
+      ['internet', 0, 1],       // SmartNet
+      ['mdm', 0, 200],          // Mosyle
+      ['edr', 0, 200],
+      ['fte-sysadmin', 0, 1],   // Junior+
+    ],
+  };
+
+  function catLabel(c) {
+    return ({
+      infra: '— Этап 1: инфраструктура и домены (OPEX/год) —',
+      must: '— Этап 2: базовый минимум (OPEX/год) —',
+      nice: '— Этап 2: nice-to-have (OPEX/год) —',
+      equip: '— Этап 3: оборудование (CAPEX one-time) —',
+      ops3: '— Этап 3: интернет + MDM + security (OPEX/год) —',
+      fte: '— Этап 3: FTE (OPEX/год) —',
+    })[c] || c;
+  }
+
+  function fmt(n) {
+    return n.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  }
+
+  function render() {
+    const tbody = document.getElementById('calc-body');
+    tbody.innerHTML = '';
+
+    let lastCat = '';
+    let opex = 0, capex = 0;
+    let opexCount = 0, capexCount = 0;
+
+    items.forEach((item, i) => {
+      if (item.cat !== lastCat) {
+        const ch = document.createElement('tr');
+        ch.className = 'cat-header';
+        ch.innerHTML = '<td colspan="6">' + catLabel(item.cat) + '</td>';
+        tbody.appendChild(ch);
+        lastCat = item.cat;
+      }
+
+      const s = state[i];
+      const tier = item.tiers[s.tierIndex];
+      const subtotal = s.enabled ? Math.round(tier.annual * (item.unit === 'flat' ? 1 : s.qty)) : 0;
+      if (s.enabled) {
+        if (item.costType === 'capex') { capex += subtotal; capexCount++; }
+        else { opex += subtotal; opexCount++; }
+      }
+
+      const tr = document.createElement('tr');
+      if (!s.enabled) tr.className = 'disabled';
+
+      const tierOptions = item.tiers.map((t, ti) =>
+        '<option value="' + ti + '"' + (ti === s.tierIndex ? ' selected' : '') + '>' + t.name + '</option>'
+      ).join('');
+
+      const qtyCell = item.unit === 'flat'
+        ? '<span style="color:#999">1</span>'
+        : '<input type="number" min="0" max="9999" data-i="' + i + '" data-act="qty" value="' + s.qty + '">';
+
+      tr.innerHTML =
+        '<td class="c-toggle"><input type="checkbox" data-i="' + i + '" data-act="enable"' + (s.enabled ? ' checked' : '') + '></td>' +
+        '<td>' + item.name + '</td>' +
+        '<td class="c-tier"><select data-i="' + i + '" data-act="tier">' + tierOptions + '</select></td>' +
+        '<td class="c-num">' + qtyCell + '</td>' +
+        '<td class="c-num">$' + fmt(tier.annual) + '</td>' +
+        '<td class="c-num"><strong>$' + fmt(subtotal) + '</strong></td>';
+
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById('calc-opex').textContent = '$' + fmt(opex) + ' / год';
+    document.getElementById('calc-capex').textContent = '$' + fmt(capex);
+    document.getElementById('calc-total').textContent = '$' + fmt(opex + capex);
+    document.getElementById('calc-opex-count').textContent = opexCount;
+    document.getElementById('calc-capex-count').textContent = capexCount;
+  }
+
+  document.getElementById('calc-body').addEventListener('change', function(e) {
+    const t = e.target;
+    if (!t.dataset.i) return;
+    const i = +t.dataset.i;
+    const act = t.dataset.act;
+    if (act === 'enable') state[i].enabled = t.checked;
+    else if (act === 'tier') state[i].tierIndex = +t.value;
+    else if (act === 'qty') state[i].qty = Math.max(0, +t.value || 0);
+    render();
+  });
+
+  document.getElementById('calc-body').addEventListener('input', function(e) {
+    if (e.target.dataset.act === 'qty') {
+      const i = +e.target.dataset.i;
+      state[i].qty = Math.max(0, +e.target.value || 0);
+      // update only totals without full re-render (preserve focus)
+      const tier = items[i].tiers[state[i].tierIndex];
+      const subtotal = state[i].enabled ? Math.round(tier.annual * (items[i].unit === 'flat' ? 1 : state[i].qty)) : 0;
+      const row = e.target.closest('tr');
+      row.querySelector('td:last-child strong').textContent = '$' + fmt(subtotal);
+      recalcTotal();
+    }
+  });
+
+  function recalcTotal() {
+    let opex = 0, capex = 0;
+    let opexCount = 0, capexCount = 0;
+    items.forEach((item, i) => {
+      const s = state[i];
+      if (!s.enabled) return;
+      const tier = item.tiers[s.tierIndex];
+      const sub = Math.round(tier.annual * (item.unit === 'flat' ? 1 : s.qty));
+      if (item.costType === 'capex') { capex += sub; capexCount++; }
+      else { opex += sub; opexCount++; }
+    });
+    document.getElementById('calc-opex').textContent = '$' + fmt(opex) + ' / год';
+    document.getElementById('calc-capex').textContent = '$' + fmt(capex);
+    document.getElementById('calc-total').textContent = '$' + fmt(opex + capex);
+    document.getElementById('calc-opex-count').textContent = opexCount;
+    document.getElementById('calc-capex-count').textContent = capexCount;
+  }
+
+  document.querySelectorAll('.calc-presets button').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const name = btn.dataset.preset;
+
+      if (name === 'reset') {
+        items.forEach(function(item, i) {
+          state[i] = {
+            enabled: item.enabled,
+            tierIndex: Math.max(0, item.tiers.findIndex(function(t) { return t.dflt; })),
+            qty: item.defaultQty
+          };
+        });
+        render();
+        return;
+      }
+
+      if (name === 'full') {
+        items.forEach(function(item, i) {
+          state[i].enabled = true;
+          state[i].qty = item.defaultQty;
+        });
+        render();
+        return;
+      }
+
+      // Apply named preset: first disable all, then turn on listed ones
+      state.forEach(function(s) { s.enabled = false; });
+      const cfg = presets[name] || [];
+      cfg.forEach(function(c) {
+        const i = items.findIndex(function(it) { return it.id === c[0]; });
+        if (i >= 0) {
+          state[i].enabled = true;
+          state[i].tierIndex = c[1];
+          state[i].qty = c[2];
+        }
+      });
+      render();
+    });
+  });
+
+  render();
+})();
+</script>
+
+</body>
+</html>
